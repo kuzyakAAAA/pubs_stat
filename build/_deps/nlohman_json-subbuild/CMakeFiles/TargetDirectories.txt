@@ -1,0 +1,3 @@
+/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/CMakeFiles/nlohman_json-populate.dir
+/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/CMakeFiles/edit_cache.dir
+/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/CMakeFiles/rebuild_cache.dir

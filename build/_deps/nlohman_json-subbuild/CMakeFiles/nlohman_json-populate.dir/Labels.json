@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/CMakeFiles/nlohman_json-populate"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/CMakeFiles/nlohman_json-populate.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/CMakeFiles/nlohman_json-populate-complete.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-build.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-configure.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-download.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-install.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-mkdir.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-patch.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-test.rule"
+		},
+		{
+			"file" : "/Users/admin/Documents/vs_code/pubg-stat/build/_deps/nlohman_json-subbuild/nlohman_json-populate-prefix/src/nlohman_json-populate-stamp/nlohman_json-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"nlohman_json-populate"
+		],
+		"name" : "nlohman_json-populate"
+	}
+}

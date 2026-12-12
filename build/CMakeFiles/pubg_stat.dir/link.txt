@@ -1,0 +1,1 @@
+/usr/bin/c++  -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/pubg_stat.dir/main.cpp.o -o pubg_stat  -Wl,-rpath,/Users/admin/Documents/vs_code/pubg-stat/build/_deps/cpr-build/cpr _deps/cpr-build/cpr/libcpr.1.10.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libcurl.tbd
