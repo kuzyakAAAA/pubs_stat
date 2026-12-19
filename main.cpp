@@ -1,54 +1,50 @@
-#include <cpr/cpr.h>
+#include "pubg_data.h"
+
 #include <nlohmann/json.hpp>
 
-#include <cstdlib>
 #include <iostream>
-#include <string>
+
+void print_matches(const std::vector<pubg::Match>& matches) {
+    if (matches.empty()) {
+        std::cout << "За последние 14 дней матчей нет.\n";
+        return;
+    }
+
+    for (const pubg::Match& match : matches) {
+        std::cout << match.date.substr(0, 10) << " | " << match.map << " | " << match.mode
+                  << " | Место: " << match.place << " | Убийства: " << match.kills
+                  << " | Урон: " << match.damage << '\n';
+    }
+}
 
 int main() {
-    // ключ только из окружения: в исходниках и в git его быть не должно
-    const char* key = std::getenv("PUBG_API_KEY");
-    if (key == nullptr) {
-        std::cerr << "переменная PUBG_API_KEY не задана\n";
+    std::cout << "Введите ник PUBG в Steam/Epic Games: ";
+    std::string nick;
+
+    if (!std::getline(std::cin, nick) || nick.empty()) {
+        std::cerr << "Ник не указан.\n";
         return 1;
     }
 
-    // пока захардкожено; на этапе 3 вынесем в аргументы или настройки
-    const std::string platform = "steam";
-    const std::string nick = "ТВОЙ_НИК";
-
-    cpr::Response r = cpr::Get(
-        cpr::Url{"https://api.pubg.com/shards/" + platform + "/players"},
-        cpr::Header{
-            {"Authorization", std::string("Bearer ") + key},
-            {"Accept", "application/vnd.api+json"}
-        },
-        // параметры отдельно, чтобы cpr сам экранировал скобки и спецсимволы ника
-        cpr::Parameters{{"filter[playerNames]", nick}}
-    );
-
-    // 0 значит, что HTTP-ответа нет вообще: нет сети, DNS, TLS
-    if (r.status_code == 0) {
-        std::cerr << "сетевая ошибка: " << r.error.message << "\n";
-        return 1;
-    }
-
-    std::cout << "HTTP " << r.status_code << "\n";
-    // сколько запросов осталось в текущей минуте: пригодится при отладке лимита
-    std::cout << "осталось запросов: " << r.header["X-RateLimit-Remaining"] << "\n";
-
-    if (r.status_code != 200) {
-        // тело ошибки тоже JSON, в нём сервер объясняет причину
-        std::cerr << r.text << "\n";
-        return 1;
-    }
-
+    std::cout << '\n';
+    
     try {
-        nlohmann::json j = nlohmann::json::parse(r.text);
-        std::cout << j.dump(2) << "\n";
-    } catch (const nlohmann::json::parse_error& e) {
-        // если пришёл не JSON (например, HTML-страница прокси), лучше узнать это явно
-        std::cerr << "ответ не JSON: " << e.what() << "\n";
+        unsigned failed = 0;
+        const std::vector<pubg::Match> matches = pubg::load_matches(nick, failed);
+
+        if (failed) std::cerr << "Матчей не загрузилось: " << failed << '\n';
+
+        print_matches(matches);
+
+    } catch (const nlohmann::json::exception&) {
+
+        std::cerr << "PUBG API вернул ответ неизвестного формата.\n";
         return 1;
+
+    } catch (const std::exception& error) {
+
+        std::cerr << error.what() << '\n';
+        return 1;
+
     }
 }
