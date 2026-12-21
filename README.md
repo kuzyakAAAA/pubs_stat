@@ -6,7 +6,7 @@
 
 Из корня проекта выполните:
 
-```sh
+```code
 cmake -S . -B build-terminal && cmake --build build-terminal --target pubg_stat
 ```
 
@@ -14,14 +14,14 @@ cmake -S . -B build-terminal && cmake --build build-terminal --target pubg_stat
 
 В файле `.env` в корне проекта укажите ключ. Если файла ещё нет, создайте его.
 
-```dotenv
+```code
 PUBG_API_KEY=ваш_ключ_PUBG_API
 ```
 
 Программа читает ключ из файла `.env` в текущей папке.
 Запустите программу из корня проекта и введите игровой ник по запросу.
 
-```sh
+```code
 ./build-terminal/pubg_stat
 ```
 

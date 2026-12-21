@@ -2,7 +2,6 @@
 
 #include <cpr/cpr.h>
 #include <nlohmann/json.hpp>
-
 #include <fstream>
 #include <stdexcept>
 
@@ -50,11 +49,29 @@ static std::string read_api_key() {
 
     while (std::getline(file, line)) {
         if (line.compare(0, prefix.size(), prefix) != 0) continue;
+
         if (line.size() == prefix.size()) break;
+        
         return line.substr(prefix.size());
     }
 
     throw std::runtime_error("Укажите PUBG_API_KEY в файле .env.");
+}
+
+static Match read_player_match(const Json& match, const std::string& account) {
+    const Json& attr = match.at("data").at("attributes");
+
+    for (const Json& object : match.at("included")) {
+        if (object.at("type") != "participant") continue;
+
+        const Json& stats = object.at("attributes").at("stats");
+
+        if (stats.at("playerId") != account) continue;
+
+        return Match{attr.at("createdAt"), attr.at("mapName"), attr.at("gameMode"),
+            stats.at("winPlace"), stats.at("kills"), stats.at("damageDealt")};
+    }
+    throw std::runtime_error("Игрок не найден в матче.");
 }
 
 std::vector<Match> load_matches(const std::string& nick, unsigned& failed) {
@@ -64,44 +81,22 @@ std::vector<Match> load_matches(const std::string& nick, unsigned& failed) {
     const Json players = read_response(cpr::Get(cpr::Url{base + "/players"},
         cpr::Parameters{{"filter[playerNames]", nick}}, cpr::Timeout{6000},
         cpr::Header{{"Authorization", "Bearer " + key}, {"Accept", "application/vnd.api+json"}}));
-        
+
     const Json& entries = players.at("data");
-    if (!entries.is_array() || entries.empty()) throw std::runtime_error("Игрок не найден.");
+
+    if (entries.empty()) throw std::runtime_error("Игрок не найден.");
+
     const Json& player = entries.at(0);
     const std::string account = player.at("id").get<std::string>();
     std::vector<Match> matches;
-    std::vector<std::string> seen;
+
     for (const Json& item : player.at("relationships").at("matches").at("data")) {
+        // .get<std::string>() - извлекает строковое значение из поля json
         const std::string id = item.at("id").get<std::string>();
-        if (id.empty() || id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-") != std::string::npos)
-            continue;
-        bool duplicate = false;
-        for (const std::string& seen_id : seen) {
-            if (seen_id == id) {
-                duplicate = true;
-                break;
-            }
-        }
-        if (duplicate) continue;
-        seen.push_back(id);
         try {
             const Json match = read_response(cpr::Get(cpr::Url{base + "/matches/" + id},
                 cpr::Timeout{4000}, cpr::Header{{"Accept", "application/vnd.api+json"}}));
-            const Json& attr = match.at("data").at("attributes");
-            bool found = false;
-            for (const Json& object : match.at("included")) {
-                if (object.value("type", "") != "participant") continue;
-                const Json& stats = object.at("attributes").at("stats");
-                if (stats.value("playerId", "") != account) continue;
-                Match row{attr.at("createdAt"), attr.at("mapName"), attr.at("gameMode"),
-                    stats.at("winPlace"), stats.at("kills"), stats.at("damageDealt")};
-                if (row.place < 1 || row.kills < 0 || row.damage < 0)
-                    throw std::runtime_error("Некорректная статистика матча.");
-                matches.push_back(row);
-                found = true;
-                break;
-            }
-            if (!found) ++failed;
+            matches.push_back(read_player_match(match, account));
         } catch (const std::exception&) {
             ++failed;
         }

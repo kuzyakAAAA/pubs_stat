@@ -24,5 +24,5 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(cpr nlohmann_json)
 
 # Подключаем исходник и каталог заголовков после создания цели pubg_stat.
-cmake_language(DEFER CALL target_sources pubg_stat PRIVATE src/pubg_data.cpp)
+cmake_language(DEFER CALL target_sources pubg_stat PRIVATE pubg_data.cpp)
 cmake_language(DEFER CALL target_include_directories pubg_stat PRIVATE include)

@@ -1,7 +1,5 @@
 #include "pubg_data.h"
-
 #include <nlohmann/json.hpp>
-
 #include <iostream>
 
 void print_matches(const std::vector<pubg::Match>& matches) {
@@ -12,8 +10,8 @@ void print_matches(const std::vector<pubg::Match>& matches) {
 
     for (const pubg::Match& match : matches) {
         std::cout << match.date.substr(0, 10) << " | " << match.map << " | " << match.mode
-                  << " | Место: " << match.place << " | Убийства: " << match.kills
-                  << " | Урон: " << match.damage << '\n';
+                << " | Место: " << match.place << " | Убийства: " << match.kills
+                << " | Урон: " << match.damage << '\n';
     }
 }
 
@@ -29,7 +27,7 @@ int main() {
     std::cout << '\n';
     
     try {
-        unsigned failed = 0;
+        unsigned int failed = 0;
         const std::vector<pubg::Match> matches = pubg::load_matches(nick, failed);
 
         if (failed) std::cerr << "Матчей не загрузилось: " << failed << '\n';
