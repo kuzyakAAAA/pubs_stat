@@ -96,6 +96,7 @@ std::vector<Match> load_matches(const std::string& nick, unsigned& failed) {
         try {
             const Json match = read_response(cpr::Get(cpr::Url{base + "/matches/" + id},
                 cpr::Timeout{4000}, cpr::Header{{"Accept", "application/vnd.api+json"}}));
+                
             matches.push_back(read_player_match(match, account));
         } catch (const std::exception&) {
             ++failed;
