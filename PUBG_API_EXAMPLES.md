@@ -1,7 +1,7 @@
 
 ## 1. Поиск игрока по нику
 
-Запрос `GET /shards/steam/players?filter[playerNames]=ExamplePlayer` возвращает ID аккаунта и список ID матчей. Программа сохраняет `data[0].id` как `account` и перебирает `data[0].relationships.matches.data`. [Документация PUBG API](https://documentation.pubg.com/en/getting-started.html#finding-the-player-account-id)
+Запрос GET /shards/steam/players?filter[playerNames]=ExamplePlayer возвращает ID аккаунта и список ID матчей. Программа сохраняет data[0].id как account и перебирает data[0].relationships.matches.data. [Документация PUBG API](https://documentation.pubg.com/en/getting-started.html#finding-the-player-account-id)
 
 ```json
 {
@@ -28,7 +28,7 @@
 
 ## 2. Детали матча по его ID
 
-Запрос `GET /shards/steam/matches/match-a` возвращает общие данные матча в `data.attributes` и связанные объекты в `included`. Программа перебирает объекты типа `participant` и берёт статистику того, чей `playerId` совпадает с `account.example`. [Документация PUBG API](https://documentation.pubg.com/en/matches-endpoint.html)
+Запрос GET /shards/steam/matches/match-a возвращает общие данные матча в data.attributes и связанные объекты в included. Программа перебирает объекты типа participant и берёт статистику того, чей playerId совпадает с account.example. [Документация PUBG API](https://documentation.pubg.com/en/matches-endpoint.html)
 
 ```json
 {
@@ -72,7 +72,7 @@
 
 ## Сортировка вставками по `createdAt`
 
-Программа запрашивает детали для всех ID из списка. Из каждого успешного ответа она сохраняет `createdAt` в поле `Match::date`. Пусть даты трёх матчей расположены в таком порядке:
+Программа запрашивает детали для всех ID из списка. Из каждого успешного ответа она сохраняет createdAt в поле Match::date. Пусть даты трёх матчей расположены в таком порядке:
 
 ```text
 Исходный список    A (17 дек.)   B (19 дек.)   C (18 дек.)
@@ -82,6 +82,6 @@
 
 1. Начинаем со второго матча. Сохраняем B, сдвигаем более старый A вправо и вставляем B на первое место.
 2. Сохраняем C и сдвигаем A вправо. B новее C, поэтому C вставляется между B и A.
-3. Если даты двух матчей одинаковы, условие сравнения `<` ложно и их исходный порядок сохраняется.
+3. Если даты двух матчей одинаковы, условие сравнения < ложно и их исходный порядок сохраняется.
 
 После сортировки программа выводит до десяти матчей, от новых к старым.
