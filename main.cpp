@@ -2,16 +2,16 @@
 #include <nlohmann/json.hpp>
 #include <iostream>
 
-void print_matches(const std::vector<pubg::Match>& matches) {
+using Json = nlohmann::json;
+
+void print_matches(const std::vector<Match>& matches) {
     if (matches.empty()) {
         std::cout << "За последние 14 дней матчей нет.\n";
         return;
     }
 
-    for (const pubg::Match& match : matches) {
-        std::cout << match.date.substr(0, 10) << " | " << match.map << " | " << match.mode
-                << " | Место: " << match.place << " | Убийства: " << match.kills
-                << " | Урон: " << match.damage << '\n';
+    for (const Match& match : matches) {
+        match.print(std::cout);
     }
 }
 
@@ -28,13 +28,14 @@ int main() {
     
     try {
         unsigned int failed = 0;
-        const std::vector<pubg::Match> matches = pubg::load_matches(nick, failed);
+        const PubgClient client;
+        const std::vector<Match> matches = client.load_matches(nick, failed);
 
         if (failed) std::cerr << "Матчей не загрузилось: " << failed << '\n';
 
         print_matches(matches);
 
-    } catch (const nlohmann::json::exception&) {
+    } catch (const Json::exception&) {
 
         std::cerr << "PUBG API вернул ответ неизвестного формата.\n";
         return 1;

@@ -3,10 +3,24 @@
 #include <cpr/cpr.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include <ostream>
 #include <stdexcept>
 
-namespace pubg {
 using Json = nlohmann::json;
+
+Match::Match(const std::string& date, const std::string& map, const std::string& mode,
+             int place, int kills, double damage)
+    : date_(date), map_(map), mode_(mode), place_(place), kills_(kills), damage_(damage) {}
+
+const std::string& Match::date() const {
+    return date_;
+}
+
+void Match::print(std::ostream& output) const {
+    output << date_.substr(0, 10) << " | " << map_ << " | " << mode_
+           << " | Место: " << place_ << " | Убийства: " << kills_
+           << " | Урон: " << damage_ << '\n';
+}
 
 static Json read_response(const cpr::Response& response) {
 
@@ -31,7 +45,7 @@ static void sort_matches(std::vector<Match>& matches) {
         const Match current = matches[i];
         unsigned int position = i;
 
-        while (position > 0 && matches[position - 1].date < current.date) {
+        while (position > 0 && matches[position - 1].date() < current.date()) {
             matches[position] = matches[position - 1];
             --position;
         }
@@ -74,13 +88,13 @@ static Match read_player_match(const Json& match, const std::string& account) {
     throw std::runtime_error("Игрок не найден в матче.");
 }
 
-std::vector<Match> load_matches(const std::string& nick, unsigned& failed) {
-    
-    const std::string key = read_api_key();
+PubgClient::PubgClient() : key_(read_api_key()) {}
+
+std::vector<Match> PubgClient::load_matches(const std::string& nick, unsigned& failed) const {
     const std::string base = "https://api.pubg.com/shards/steam";
     const Json players = read_response(cpr::Get(cpr::Url{base + "/players"},
         cpr::Parameters{{"filter[playerNames]", nick}}, cpr::Timeout{6000},
-        cpr::Header{{"Authorization", "Bearer " + key}, {"Accept", "application/vnd.api+json"}}));
+        cpr::Header{{"Authorization", "Bearer " + key_}, {"Accept", "application/vnd.api+json"}}));
 
     const Json& entries = players.at("data");
 
@@ -107,8 +121,7 @@ std::vector<Match> load_matches(const std::string& nick, unsigned& failed) {
 
     sort_matches(matches);
 
-    if (matches.size() > 10) matches.resize(10);
+    while (matches.size() > 10) matches.pop_back();
 
     return matches;
-}
 }
